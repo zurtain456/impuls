@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Импульс • Тест реакции на 60 и 144 Гц</title>
+<meta name="referrer" content="no-referrer"><style>
+#arena{touch-action:manipulation;user-select:none}
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#162721;font:17px/1.45 "Segoe UI",Arial,sans-serif}main{max-width:1120px;padding:22px 26px;margin:auto}header,nav,.line,.actions,.step{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.line{justify-content:space-between}header{margin-bottom:26px}.brand{font-size:23px;font-weight:800;letter-spacing:-.7px;display:flex;align-items:center;gap:8px}button{font:inherit;font-weight:600;background:#16382d;color:white;border:0;border-radius:12px;cursor:pointer;padding:12px 20px}button:hover{filter:brightness(.91)}button:focus-visible,summary:focus-visible{outline:3px solid #129867;outline-offset:3px}button:disabled{opacity:.5;cursor:default}nav{gap:4px}nav button,.plain{padding:9px 14px;background:none;color:#465951;font-size:16px}nav button.on,.soft{background:#dce7dc;color:#1b3f32}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(30px,3.8vw,48px);line-height:1.12;letter-spacing:-.04em}h2{font-size:25px;line-height:1.2}p{max-width:76ch}.sub,small{color:#51665a}.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:18px;margin:20px 0}.panel,.arena{border-radius:24px;padding:26px;background:white}.panel{border:1px solid #dfe5dc}.arena{background:#102e27;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:365px;position:relative;padding:28px 20px}.arena p{color:#d8e6e1;max-width:43ch}.arena button,.bright{background:#cdf86a;color:#153a26}.arena h2{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em}.arena .symbol{display:grid;place-items:center;width:108px;height:108px;margin:0 auto 19px;border-radius:100%;border:3px solid #69837b;box-shadow:0 0 0 12px #ffffff08;font-size:44px;font-weight:700;color:white}.arena .go{background:#56ff83;border-color:#56ff83;box-shadow:0 0 0 14px #56ff831a;color:#0c3827}.arena .err{border-color:#ffb183;color:#ffb183}.arena .mini{font-size:15px;color:#c5d9d1;margin-top:12px}.step{border-top:1px solid #e1e6de;padding:13px 0;justify-content:space-between;gap:7px}.num{font:600 16px Consolas,monospace;background:#eff2ed;color:#607267;padding:5px 9px;border-radius:8px}.active .num{background:#cdf86a;color:#162721}.step span:last-child{margin-left:auto;font-size:15px}.step b{font-size:18px}.track{height:6px;border-radius:6px;background:#48615a;display:flex;gap:4px;margin:2px auto 28px;width:90%}.track i{height:100%;background:#c9f96f;border-radius:4px}.tag{font-weight:700;letter-spacing:1.6px;font-size:13px;text-transform:uppercase;color:#386b57;margin-bottom:8px}.foot{font-size:14px;color:#57685e;margin-top:22px}.foot .plain{font-size:14px;padding:5px}.actions{margin-top:16px}summary{cursor:pointer;font-weight:650}details{margin-top:15px}details p{margin:10px 0 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #d7dfd8}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:#506054}.scroll{overflow:auto}.bar{height:24px;background:#e7ebe4;border-radius:6px;overflow:hidden;margin:6px 0 16px}.bar div{background:#26815d;height:100%}.bar.alt div{background:#4051a5}.result{font-size:36px;font-weight:700;line-height:1.2;margin-bottom:15px}.warn{color:#884521;font-weight:600}.panel+.panel:not(.grid .panel){margin-top:16px}.arena .actions{justify-content:center;margin-top:4px}.arena .outline{background:#315448;color:white}.kbd{font:600 15px Consolas,monospace;border:1px solid currentColor;border-radius:5px;padding:2px 6px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}main{padding:15px}.panel,.arena{padding:19px}nav button{padding:8px;font-size:15px}header{margin-bottom:18px}.arena{min-height:335px}}
+@media print{body{background:white;font:12pt/1.3 Arial}nav,button,details,.foot,.actions,.hideprint{display:none!important}.grid{display:block}.panel{border:0;padding:8px;break-inside:avoid}h1{font-size:22pt}.bar{print-color-adjust:exact}header{margin-bottom:10px}.result{font-size:18pt}}
+</style>
+<main><header><div class="brand"><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#123d30"/><path d="M5 22h7l4-11 7 19 4-12 2 4h6" fill="none" stroke="#cdf86a" stroke-width="3" stroke-linejoin="round"/></svg>Импульс</div>
+<nav id="tabs"><button data-tab="trial">Эксперимент</button><button data-tab="demo">Проба</button><button data-tab="stats">Результаты</button><button data-tab="model">Модель</button></nav></header>
+<section id="content"></section><div class="foot line"><span id="save"></span><button class="plain" id="reset">Сбросить эксперимент</button></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),plan=[144,60,60,144],key='impulse.hz.v3',fmt=(v,d=1)=>Number(v).toFixed(d).replace('.',','),fresh=()=>({rows:[],warm:0}),median=a=>{let b=a.slice().sort((x,y)=>x-y),n=b.length;return n?(b[(n-1)>>1]+b[n>>1])/2:null};
+let data=fresh(),tab='trial',phase='idle',timer,run=0,from=0,estimate=null,attemptTime=0,demoTime=null;
+try{let raw=localStorage.getItem(key);if(raw){let x=JSON.parse(raw);if(Array.isArray(x.rows)&&Number.isInteger(x.warm))data=x}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(data));$('save').textContent='Автосохранение в этом браузере · Данные остаются на устройстве'}catch{$('save').textContent='Автосохранение недоступно. Не закрывай вкладку до выгрузки CSV.'}}
+const ok=r=>r.outcome==='ok',valid=()=>data.rows.filter(ok),group=i=>data.rows.filter(r=>r.series===i+1),values=arr=>arr.filter(ok).map(r=>r.ms),index=()=>Math.floor(valid().length/10),warm=()=>tab==='trial'&&data.warm<3,ms=v=>v==null?'—':fmt(v)+' мс',hz=()=>plan[index()],isLive=()=>['wait','go','check','feedback'].includes(phase);
+function stop(){clearTimeout(timer);run++;phase='idle'}
+function jump(dest){stop();tab=dest;estimate=null;render()}
+$('tabs').onclick=e=>{if(e.target.dataset.tab)jump(e.target.dataset.tab)};
+$('reset').onclick=()=>{stop();if(confirm('Удалить все серии на этом устройстве? Чтобы сохранить результаты, сначала скачай CSV.')){data=fresh();save()}jump('trial')};
+function render(){
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+if(tab==='stats'||tab==='trial'&&index()===4)return stats();
+if(tab==='model')return model();
+let demo=tab==='demo',i=index(),n=valid().length;
+$('content').innerHTML=`<div class="tag">${demo?'Вне зачёта':'Samsung LC24RG50 · 1920 × 1080'}</div><h1>${demo?'Одна попытка':warm()?'Разминка на 144 Гц':'Серия '+(i+1)+' из 4 · '+hz()+' Гц'}</h1>
+<p class="sub">${demo?'Результат не попадёт в эксперимент.':warm()?'Сначала три пробных нажатия. Они не войдут в результаты.':'Оставайся на одной клавиатуре. После каждой попытки отпускай пробел.'}</p>
+<div class="grid"><div class="arena" id="arena" aria-live="polite"></div><aside class="panel">${demo?'<h2>Как пройти тест</h2><p>Смотри в центр кольца. Когда оно станет зелёным и появится галочка, нажми пробел или коснись поля теста.</p><p>Для сравнения режимов открой «Эксперимент».</p>':'<div class="line"><h2>План замеров</h2><b>'+n+' / 40</b></div>'+plan.map((h,j)=>{let a=values(group(j));return '<div class="step '+(i===j?'active':'')+'"><span class="num">0'+(j+1)+'</span><b>'+h+' Гц</b><span>'+(a.length===10?ms(median(a)):a.length+' / 10')+'</span></div>'}).join('')+'<small>Справа показана медиана каждой завершённой серии. Между сериями отдохни 20–30 секунд.</small>'}</aside></div>
+<details class="panel" ${!demo&&i===1&&!values(group(i)).length?'open':''}><summary>Как поменять частоту в Windows</summary><p>Не закрывай эту вкладку. Открой «Параметры» → «Система» → «Дисплей» → «Расширенный дисплей» или «Дополнительные параметры дисплея». Выбери монитор Samsung и нужную частоту. Сохрани разрешение 1920 × 1080. Подтверди изменение и вернись сюда.</p><p>Программа оценивает частоту кадров браузера перед серией. Это приблизительная проверка. Если оценка отличается, проверь режим Windows и закрой лишние программы.</p></details>
+<details class="panel"><summary>Что измеряется и какие попытки учитываются</summary><p>Таймер идёт от команды браузеру изменить круг до обработки нажатия. В эксперименте используется только пробел. Время включает задержки техники. Сигнал появляется через случайный промежуток от 1,2 до 3,7 секунды. Нажатия до сигнала и раньше 100 мс считаются фальстартами. После 1500 мс засчитывается пропуск. Такие попытки повторяются и сохраняются отдельно от зачётных. Это правила данного теста.</p><p>Если вкладка потеряет фокус, текущая попытка прервётся. Уже принятые замеры сохранятся. Для паузы нажми Esc.</p></details>`;
+idle()
+}
+function draw(title,desc,mark,style='',buttons='',hint=''){
+let n=warm()?data.warm:valid().length%10,d=warm()?3:10;
+$('arena').innerHTML=(tab==='demo'?'':'<div class="track"><i style="width:'+n/d*100+'%"></i></div>')+'<div class="symbol '+style+'" id="dot">'+mark+'</div><h2 id="message">'+title+'</h2><p id="desc">'+desc+'</p>'+buttons+(hint?'<div class="mini">'+hint+'</div>':'')
+}
+function idle(msg=''){
+phase='idle';let demo=tab==='demo',i=index();
+draw(msg||(demo?'Готов?':warm()?'Смотри на круг':i===1&&!values(group(i)).length?'Переключи на 60 Гц':i===3&&!values(group(i)).length?'Верни 144 Гц':'Проверь режим '+hz()+' Гц'),demo?'Когда круг станет зелёным, нажми пробел или коснись поля теста.':warm()?'Нажми пробел, когда круг станет зелёным. Дождись сигнала.':'В Windows должно быть '+hz()+' Гц. Нажимай пробел при появлении зелёного круга.',demo?'1':warm()?data.warm+'/3':values(group(i)).length+'/10','','<button id="begin">'+(demo?'Начать пробу':warm()?'Начать разминку':'Начать серию')+'</button>',demo?'':'Esc — пауза');$('begin').onclick=start
+}
+function start(){if(phase!=='idle')return;document.activeElement?.blur();if(tab==='demo'||warm())return prepare();phase='check';let id=++run,frames=[];
+draw('Проверяю частоту','Оставь вкладку открытой.','…');
+function step(t){if(id!==run)return;frames.push(t);if(frames.length<80)return requestAnimationFrame(step);
+let a=frames.slice(10).map((t,j)=>t-frames[j+9]).filter(x=>x>0);estimate=1000/median(a);
+if(!Number.isFinite(estimate)||Math.abs(estimate-hz())>hz()*.08){
+phase='mismatch';draw('Проверь режим экрана','Браузер показывает около '+(Number.isFinite(estimate)?Math.round(estimate):'—')+' кадров/с. Для этой серии нужно '+hz()+' Гц.','!','err','<div class="actions"><button id="again">Проверить ещё раз</button><button class="outline" id="manual">В Windows '+hz()+' Гц</button></div>','При ручном подтверждении в CSV останется отметка о расхождении.');
+$('again').onclick=()=>{phase='idle';start()};$('manual').onclick=()=>{if(confirm('Ты проверил в Windows, что выбрано '+hz()+' Гц? Расхождение с частотой кадров будет отмечено.'))prepare()};return}
+prepare()}requestAnimationFrame(step)
+}
+function prepare(){
+document.activeElement?.blur();phase='wait';let id=++run;
+draw('Жди сигнала',tab==='demo'?'Пробел или касание при появлении зелёного круга':warm()?'Разминка · '+(data.warm+1)+' из 3':'Попытка '+(valid().length%10+1)+' из 10 · '+hz()+' Гц','');
+let t=performance.now();timer=setTimeout(()=>{if(run!==id)return;let dot=$('dot'),title=$('message');from=performance.now();attemptTime=from-t;dot.classList.add('go');dot.textContent='✓';title.textContent=tab==='demo'?'Нажимай!':'Пробел!';phase='go';timer=setTimeout(()=>finish('miss',null),1500)},1200+Math.random()*2500)
+}
+function finish(outcome,time){
+clearTimeout(timer);phase='feedback';let demo=tab==='demo',w=warm(),i=index(),good=outcome==='ok';
+if(!demo){if(w){if(good)data.warm++}else data.rows.push({series:i+1,hz:hz(),fps:estimate,ms:time,outcome,wait:outcome==='early'?null:attemptTime,stamp:new Date().toISOString()});save()}
+if(demo&&good)demoTime=time;
+draw(good?ms(time):outcome==='miss'?'Пропуск':'Рано!',demo?'Проба вне зачёта':good?(w?'Пробное нажатие':'Попытка принята'):'Повторим попытку',good?'✓':'!',good?'':'err',demo?'<button id="repeat">Повторить</button>':'');
+if(demo){phase='idle';$('repeat').onclick=start;return}
+timer=setTimeout(()=>{if(w&&!warm()||index()!==i){jump(index()===4?'stats':'trial')}else prepare()},900)
+}
+function pause(){if(isLive()||phase==='mismatch'){stop();idle('Пауза')}}
+window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('keydown',e=>{
+let now=performance.now();if(e.code==='Escape')return pause();if(e.code!=='Space'||!$('arena')||e.ctrlKey||e.altKey||e.metaKey)return;
+if(!isLive()&&e.target.closest('button,summary,input'))return;e.preventDefault();if(e.repeat)return;
+if(phase==='idle')start();else if(phase==='wait')finish('early',null);else if(phase==='go'){let v=now-from;finish(v<100?'fast':v>=1500?'miss':'ok',v)}
+});
+function stats(){
+let a=values(data.rows.filter(r=>r.hz===60)),b=values(data.rows.filter(r=>r.hz===144)),done=index()===4,m=median(a),n=median(b),diff=done?Math.round((m-n)*10)/10:0,limit=Math.max(100,Math.ceil(Math.max(m||0,n||0)/50)*50);
+let mismatch=data.rows.some(r=>!r.fps||Math.abs(r.fps-r.hz)>.08*r.hz);
+$('content').innerHTML=`<div class="tag">Эксперимент · ${a.length+b.length} из 40</div><h1>${done?'Сравнение двух режимов':'Промежуточные результаты'}</h1>
+<p>Samsung LC24RG50 · 1920 × 1080 · клавиша «Пробел»</p>
+<div class="actions hideprint"><button id="csv" ${data.rows.length?'':'disabled'}>Скачать CSV</button><button class="soft" onclick="window.print()">Печать / PDF</button>${done?'':'<button class="soft" id="resume">К эксперименту</button>'}</div>
+<div class="grid"><div class="panel"><h2>Медиана времени ответа</h2>
+${[[60,m,a.length],[144,n,b.length]].map(([h,v,count],j)=>'<div class="line"><b>'+h+' Гц</b><span>'+count+' из 20</span><strong>'+ms(v)+'</strong></div><div class="bar '+(j?'alt':'')+'"><div style="width:'+100*v/limit+'%"></div></div>').join('')}
+<div class="line"><small>0 мс</small><small>${limit} мс</small></div>
+<p style="margin-top:20px">Медиана делит упорядоченные результаты пополам. При 20 попытках берём среднее 10-го и 11-го значений.</p></div><div class="panel"><div class="tag">60 Гц минус 144 Гц</div><div class="result">${done?(diff>0?'+':'')+ms(diff):'—'}</div><p>${!done?'Заверши все четыре серии для сравнения.':diff===0?'Медианы совпали с точностью до 0,1 мс.':'В этом опыте медиана при '+(diff>0?144:60)+' Гц меньше на '+ms(Math.abs(diff))+'.'}</p><small>В результат входят задержки экрана, браузера и клавиатуры. Один опыт не доказывает, что изменилась скорость работы нервной системы.</small></div></div>
+${mismatch?'<p class="warn">В части попыток частота кадров браузера отличалась от выбранной частоты. Проверь CSV и учитывай это ограничение.</p>':''}
+<div class="panel"><h2>Серии</h2><div class="scroll"><table><thead><tr><th>Серия</th><th>Режим</th><th>Зачёт</th><th>Фальстарты</th><th>Пропуски</th><th>Медиана</th></tr></thead><tbody>${plan.map((h,i)=>{let r=group(i),v=values(r);return '<tr><td>'+(i+1)+'</td><td>'+h+' Гц</td><td>'+v.length+'</td><td>'+r.filter(x=>['early','fast'].includes(x.outcome)).length+'</td><td>'+r.filter(x=>x.outcome==='miss').length+'</td><td>'+ms(median(v))+'</td></tr>'}).join('')}</tbody></table></div>
+<details><summary>Все зачётные попытки в миллисекундах</summary>${plan.map((_,i)=>'<p><b>Серия '+(i+1)+'</b> · '+(values(group(i)).map(x=>fmt(x)).join(' / ')||'—')+'</p>').join('')}</details></div>`;
+$('csv').onclick=download;if($('resume'))$('resume').onclick=()=>jump('trial')
+}
+function download(){
+let rows=['Номер;Серия;Частота_Гц;Оценка_кадров_в_секунду;Время_мс;Статус;Ожидание_мс;Время_UTC;Проверка_частоты'];
+data.rows.forEach((r,i)=>rows.push([i+1,r.series,r.hz,r.fps?fmt(r.fps,2):'',r.ms===null?'':fmt(r.ms,3),({ok:'зачёт',early:'до сигнала',fast:'раньше 100 мс',miss:'пропуск'})[r.outcome],r.wait==null?'':fmt(r.wait),r.stamp,(!r.fps||Math.abs(r.fps-r.hz)>r.hz*.08)?'вручную':'совпадает'].join(';')));
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Impuls_'+valid().length+'_iz_40.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+function model(){
+$('content').innerHTML=`<div class="tag">Расчёт · без измерений человека</div><h1>Когда появится сигнал?</h1><p>Представим, что оба экрана обновились в момент 0. Передвинь ползунок. Жёлтая линия показывает момент команды, точки показывают обновления экрана.</p>
+<div class="panel"><div class="line"><h2>Момент команды</h2><strong id="moment"></strong></div><input aria-label="Время команды в миллисекундах" type="range" min="0" max="30" step="0.1" value="10" id="slider" style="width:100%;accent-color:#147653"><div class="line"><small>0 мс</small><small>30 мс</small></div><div id="plot"></div>
+<p>По модели сигнал появляется в ближайшее обновление после команды. Реальный монитор может добавить другие задержки.</p></div>
+<div class="grid"><div class="panel"><h2>Среднее ожидание кадра</h2><p>Если команда равновероятно приходит в любой момент между обновлениями, в среднем она ждёт половину интервала.</p><table><tr><th>Частота</th><th>Интервал</th><th>Ожидание</th></tr>${[60,144].map(h=>'<tr><td>'+h+' Гц</td><td>'+fmt(1000/h,2)+' мс</td><td>'+fmt(500/h,2)+' мс</td></tr>').join('')}</table></div><div class="panel"><div class="tag">Разница в модели</div><div class="result">4,86 мс</div><p>Это расчёт для ожидания кадра. Результат теста у человека может отличаться в любую сторону.</p></div></div>`;
+function plot(){let t=Number($('slider').value);$('moment').textContent=fmt(t)+' мс';$('plot').innerHTML=[60,144].map(h=>{let T=1000/h,next=Math.ceil(t/T)*T;return '<div class="line"><b>'+h+' Гц</b><span>Ждать '+fmt(next-t,2)+' мс</span></div><svg viewBox="0 0 820 50" width="100%"><path d="M10 24H810" stroke="#bccbc4" stroke-width="2"/><path d="M'+(10+t*20)+' 24H'+(10+next*20)+'" stroke="#93d6af" stroke-width="12"/>'+Array.from({length:Math.floor(40/T)+1},(_,i)=>'<circle cx="'+(10+i*T*20)+'" cy="24" r="7" fill="#16382d"/>').join('')+'<path d="M'+(10+t*20)+' 1v47" stroke="#e8a000" stroke-width="4"/></svg>'}).join('')+'<div class="line"><small>0 мс</small><small>20 мс</small><small>40 мс</small></div>'}
+$('slider').oninput=plot;plot()
+}
+function route(){
+  const target=location.hash.slice(1);
+  jump(['demo','trial','model','stats'].includes(target)?target:'trial');
+}
+window.addEventListener('hashchange',route);
+$('content').addEventListener('pointerdown',e=>{
+  const now=performance.now();
+  if(tab!=='demo'||!e.isPrimary||e.button!==0||!e.target.closest('#arena')||e.target.closest('button'))return;
+  if(phase==='wait'){e.preventDefault();finish('early',null)}
+  else if(phase==='go'){const v=now-from;finish(v<100?'fast':v>=1500?'miss':'ok',v)}
+});
+save();route();
+</script></html>
